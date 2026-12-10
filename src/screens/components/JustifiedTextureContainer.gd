@@ -37,17 +37,32 @@ func _sort_children():
 		if child.texture == null:
 			continue
 
+		var tex_size = child.texture.get_size()
+		if tex_size.x <= 0.0 or tex_size.y <= 0.0:
+			continue
+
 		if not child.expand:
 			child.expand = true
 		if child.stretch_mode != TextureRect.STRETCH_KEEP_ASPECT_CENTERED:
 			child.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 
-		var tex_size = child.texture.get_size()
-		var aspect = tex_size.x / max(1.0, tex_size.y)
+		var aspect = max(0.001, tex_size.x / tex_size.y)
 		items.append({ "node": child, "aspect": aspect })
 
 	var n = items.size()
 	if n == 0 or rect_size.x <= 0.0 or rect_size.y <= 0.0:
+		return
+
+	if n == 1:
+		var aspect = items[0]["aspect"]
+		var target_w = rect_size.x
+		var target_h = target_w / aspect
+		if target_h > rect_size.y:
+			target_h = rect_size.y
+			target_w = target_h * aspect
+
+		var pos = (rect_size - Vector2(target_w, target_h)) * 0.5
+		fit_child_in_rect(items[0]["node"], Rect2(pos, Vector2(target_w, target_h)))
 		return
 
 	var best_layout = null
@@ -71,7 +86,6 @@ func _sort_children():
 
 
 func _solve_horizontal(items, k):
-	var n = items.size()
 	var aspects = []
 	for item in items:
 		aspects.append(item["aspect"])
@@ -87,12 +101,12 @@ func _solve_horizontal(items, k):
 		var start_idx = part[0]
 		var end_idx = part[1]
 		var count = end_idx - start_idx
-		var aspect_sum = 1.0
+		var aspect_sum = 0.0
 		for i in range(start_idx, end_idx):
 			aspect_sum += aspects[i]
 
 		var avail_w = max(1.0, rect_size.x - h_separation * max(0, count - 1))
-		var row_h = avail_w / aspect_sum
+		var row_h = avail_w / max(0.001, aspect_sum)
 		total_height += row_h
 		rows.append({
 			"start": start_idx,
@@ -103,7 +117,6 @@ func _solve_horizontal(items, k):
 
 	total_height += v_separation * max(0, k - 1)
 
-	# If total height exceeds container height, scale everything down uniformly to fit
 	var scale_factor = 1.0
 	if total_height > rect_size.y:
 		scale_factor = rect_size.y / total_height
@@ -115,7 +128,8 @@ func _solve_horizontal(items, k):
 	for r in rows:
 		var row_h = r["height"] * scale_factor
 		var count = r["end"] - r["start"]
-		var row_w = (r["aspect_sum"] * row_h) + h_separation * max(0, count - 1)
+		var scaled_h_sep = h_separation * scale_factor
+		var row_w = (r["aspect_sum"] * row_h) + scaled_h_sep * max(0, count - 1)
 		var x_cursor = (rect_size.x - row_w) * 0.5
 
 		for i in range(r["start"], r["end"]):
@@ -125,7 +139,7 @@ func _solve_horizontal(items, k):
 				"rect": Rect2(x_cursor, y_cursor, item_w, row_h)
 			})
 			used_area += item_w * row_h
-			x_cursor += item_w + h_separation
+			x_cursor += item_w + scaled_h_sep
 
 		y_cursor += row_h + v_separation * scale_factor
 
@@ -133,7 +147,6 @@ func _solve_horizontal(items, k):
 
 
 func _solve_vertical(items, k):
-	var n = items.size()
 	var inv_aspects = []
 	for item in items:
 		inv_aspects.append(1.0 / max(0.001, item["aspect"]))
@@ -154,7 +167,7 @@ func _solve_vertical(items, k):
 			inv_sum += inv_aspects[i]
 
 		var avail_h = max(1.0, rect_size.y - v_separation * max(0, count - 1))
-		var col_w = avail_h / inv_sum
+		var col_w = avail_h / max(0.001, inv_sum)
 		total_width += col_w
 		cols.append({
 			"start": start_idx,
@@ -176,7 +189,8 @@ func _solve_vertical(items, k):
 	for c in cols:
 		var col_w = c["width"] * scale_factor
 		var count = c["end"] - c["start"]
-		var col_h = (c["inv_sum"] * col_w) + v_separation * max(0, count - 1)
+		var scaled_v_sep = v_separation * scale_factor
+		var col_h = (c["inv_sum"] * col_w) + scaled_v_sep * max(0, count - 1)
 		var y_cursor = (rect_size.y - col_h) * 0.5
 
 		for i in range(c["start"], c["end"]):
@@ -186,7 +200,7 @@ func _solve_vertical(items, k):
 				"rect": Rect2(x_cursor, y_cursor, col_w, item_h)
 			})
 			used_area += col_w * item_h
-			y_cursor += item_h + v_separation
+			y_cursor += item_h + scaled_v_sep
 
 		x_cursor += col_w + h_separation * scale_factor
 

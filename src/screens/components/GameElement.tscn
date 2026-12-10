@@ -158,7 +158,8 @@ script = ExtResource( 6 )
 
 [node name="GamePreviewTexture" type="TextureRect" parent="MainPanel/VBoxContainer/PreviewsContainer"]
 unique_name_in_owner = true
-margin_right = 580.0
+margin_left = 149.5
+margin_right = 430.5
 margin_bottom = 281.0
 size_flags_horizontal = 3
 size_flags_vertical = 3
