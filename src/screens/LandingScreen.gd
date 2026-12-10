@@ -3,6 +3,7 @@ extends Screen
 onready var level_container: Node = $LevelContainer
 onready var years_scroll: ScrollContainer = $"%YearsScroll"
 onready var years_buttons: Array = $"%YearsContainer".get_children()
+onready var exit_button: TextureButton = $"%ExitButton"
 
 export (int) var starting_level: int
 export (Array, PackedScene) var levels: Array
@@ -11,6 +12,8 @@ var current_i: int = 0
 
 
 func _ready() -> void:
+	exit_button.visible = OS.get_name() != "HTML5"
+	
 	for i in years_buttons.size():
 		var button: Button = years_buttons[i]
 		button.connect("pressed", self, "_on_year_button_pressed", [i])

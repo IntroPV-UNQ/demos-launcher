@@ -72,6 +72,7 @@ anchor_bottom = 1.0
 mouse_filter = 2
 
 [node name="ExitButton" type="TextureButton" parent="UILayer/Control"]
+unique_name_in_owner = true
 anchor_left = 1.0
 anchor_right = 1.0
 margin_left = -48.0
