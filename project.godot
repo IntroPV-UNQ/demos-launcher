@@ -9,6 +9,11 @@
 config_version=4
 
 _global_script_classes=[ {
+"base": "Container",
+"class": "OptimalTextureContainer",
+"language": "GDScript",
+"path": "res://src/screens/components/JustifiedTextureContainer.gd"
+}, {
 "base": "Node",
 "class": "Screen",
 "language": "GDScript",
@@ -20,6 +25,7 @@ _global_script_classes=[ {
 "path": "res://src/screens/Screens.gd"
 } ]
 _global_script_class_icons={
+"OptimalTextureContainer": "",
 "Screen": "",
 "Screens": ""
 }

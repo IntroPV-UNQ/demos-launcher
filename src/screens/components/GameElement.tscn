@@ -1,10 +1,11 @@
-[gd_scene load_steps=8 format=2]
+[gd_scene load_steps=9 format=2]
 
 [ext_resource path="res://src/screens/components/GameElement.gd" type="Script" id=1]
 [ext_resource path="res://assets/fonts/Regular-Medium-Outline.tres" type="DynamicFont" id=2]
 [ext_resource path="res://assets/fonts/Regular-Small-Outline.tres" type="DynamicFont" id=3]
 [ext_resource path="res://assets/textures/ui/UI assets pack 2/UI books & more.png" type="Texture" id=4]
 [ext_resource path="res://icon.webp" type="Texture" id=5]
+[ext_resource path="res://src/screens/components/JustifiedTextureContainer.gd" type="Script" id=6]
 
 [sub_resource type="AtlasTexture" id=3]
 atlas = ExtResource( 4 )
@@ -147,11 +148,13 @@ align = 1
 valign = 1
 autowrap = true
 
-[node name="PreviewsContainer" type="HBoxContainer" parent="MainPanel/VBoxContainer"]
+[node name="PreviewsContainer" type="Container" parent="MainPanel/VBoxContainer"]
 margin_top = 56.0
 margin_right = 580.0
 margin_bottom = 337.0
+size_flags_horizontal = 3
 size_flags_vertical = 3
+script = ExtResource( 6 )
 
 [node name="GamePreviewTexture" type="TextureRect" parent="MainPanel/VBoxContainer/PreviewsContainer"]
 unique_name_in_owner = true
